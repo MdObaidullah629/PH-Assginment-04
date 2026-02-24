@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <title>Job Application Tracker</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" />
+</head>
+
+<body class="bg-base-200 p-6">
+
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Title -->
+    <h1 class="text-3xl font-bold mb-6">Job Application Tracker</h1>
+
+    <!-- Dashboard -->
+    <div class="grid md:grid-cols-3 gap-4 mb-8">
+
+      <div class="card bg-base-100 shadow">
+        <div class="card-body">
+          <h2 class="card-title">Total Jobs</h2>
+          <p id="totalCount" class="text-3xl font-bold">0</p>
+        </div>
+      </div>
+
+      <div class="card bg-success text-success-content shadow">
+        <div class="card-body">
+          <h2 class="card-title">Interview</h2>
+          <p id="interviewCount" class="text-3xl font-bold">0</p>
+        </div>
+      </div>
+
+      <div class="card bg-error text-error-content shadow">
+        <div class="card-body">
+          <h2 class="card-title">Rejected</h2>
+          <p id="rejectedCount" class="text-3xl font-bold">0</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Jobs Section -->
+    <div class="card bg-base-100 shadow">
+      <div class="card-body">
+
+        <div class="flex justify-between items-center">
+          <h2 class="text-xl font-bold">Available Jobs</h2>
+          <span id="tabCount" class="badge badge-neutral">0 jobs</span>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs tabs-boxed mt-4">
+          <a class="tab tab-active" data-tab="All">All</a>
+          <a class="tab" data-tab="Interview">Interview</a>
+          <a class="tab" data-tab="Rejected">Rejected</a>
+        </div>
+
+        <!-- Jobs Container -->
+        <div id="jobsContainer" class="mt-6 space-y-4"></div>
+
+      </div>
+    </div>
+
+  </div>
+
+<script>
+
+let activeTab = "All";
+
+let jobs = [
+  { id:1, company:"Mobile First Corp", position:"React Native Developer", location:"Remote", type:"Full-time", salary:"$130k - $175k", description:"Develop mobile applications for global users.", status:"All"},
+  { id:2, company:"TechNova Ltd", position:"Frontend Developer", location:"Dhaka", type:"Full-time", salary:"$60k - $80k", description:"Build responsive web applications.", status:"All"},
+  { id:3, company:"CloudStack", position:"Backend Engineer", location:"Remote", type:"Contract", salary:"$90k - $110k", description:"Create scalable backend APIs.", status:"All"},
+  { id:4, company:"InnovateX", position:"UI/UX Designer", location:"Chittagong", type:"Full-time", salary:"$50k - $70k", description:"Design modern digital interfaces.", status:"All"},
+  { id:5, company:"DataWave", position:"Data Analyst", location:"Remote", type:"Part-time", salary:"$40k - $60k", description:"Analyze business data insights.", status:"All"},
+  { id:6, company:"CyberSecure", position:"Security Engineer", location:"Dhaka", type:"Full-time", salary:"$100k - $130k", description:"Maintain enterprise system security.", status:"All"},
+  { id:7, company:"NextGen IT", position:"DevOps Engineer", location:"Remote", type:"Full-time", salary:"$110k - $140k", description:"Manage cloud infrastructure and CI/CD.", status:"All"},
+  { id:8, company:"BrightApps", position:"QA Engineer", location:"Khulna", type:"Contract", salary:"$45k - $65k", description:"Ensure product quality through testing.", status:"All"}
+];
+
+function getFilteredJobs() {
+  if (activeTab === "All") return jobs;
+  return jobs.filter(job => job.status === activeTab);
+}
+
+function renderJobs() {
+  const container = document.getElementById("jobsContainer");
+  container.innerHTML = "";
+
+  const filteredJobs = getFilteredJobs();
+
+  if (filteredJobs.length === 0) {
+    container.innerHTML = `
+      <div class="text-center py-10">
+        <h3 class="text-xl font-bold">No Jobs Available</h3>
+        <p class="opacity-60">There are no jobs in this category.</p>
+      </div>
+    `;
+    updateCounts();
+    return;
+  }
+
+  filteredJobs.forEach(job => {
+
+    const interviewActive = job.status === "Interview";
+    const rejectedActive = job.status === "Rejected";
+
+    const card = document.createElement("div");
+    card.className = "card bg-base-200 shadow";
+
+    card.innerHTML = `
+      <div class="card-body">
+        <h3 class="card-title">${job.company}</h3>
+        <p class="font-semibold">${job.position}</p>
+        <p class="opacity-60">${job.location} • ${job.type} • ${job.salary}</p>
+        <p>${job.description}</p>
+
+        <div class="card-actions justify-end mt-4">
+          <button onclick="setInterview(${job.id})"
+            class="btn ${interviewActive ? 'btn-success' : 'btn-outline btn-success'}">
+            Interview
+          </button>
+
+          <button onclick="setRejected(${job.id})"
+            class="btn ${rejectedActive ? 'btn-error' : 'btn-outline btn-error'}">
+            Rejected
+          </button>
+
+          <button onclick="deleteJob(${job.id})"
+            class="btn btn-neutral">
+            Delete
+          </button>
+        </div>
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+
+  updateCounts();
+}
+
+function setInterview(id) {
+  jobs = jobs.map(job =>
+    job.id === id
+      ? { ...job, status: job.status === "Interview" ? "All" : "Interview" }
+      : job
+  );
+  renderJobs();
+}
+
+function setRejected(id) {
+  jobs = jobs.map(job =>
+    job.id === id
+      ? { ...job, status: job.status === "Rejected" ? "All" : "Rejected" }
+      : job
+  );
+  renderJobs();
+}
+
+function deleteJob(id) {
+  jobs = jobs.filter(job => job.id !== id);
+  renderJobs();
+}
+
+function updateCounts() {
+  document.getElementById("totalCount").innerText = jobs.length;
+  document.getElementById("interviewCount").innerText =
+    jobs.filter(job => job.status === "Interview").length;
+  document.getElementById("rejectedCount").innerText =
+    jobs.filter(job => job.status === "Rejected").length;
+  document.getElementById("tabCount").innerText =
+    getFilteredJobs().length + " jobs";
+}
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", function() {
+
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("tab-active"));
+    this.classList.add("tab-active");
+
+    activeTab = this.dataset.tab;
+    renderJobs();
+  });
+});
+
+renderJobs();
+
+</script>
+
+</body>
+</html>
